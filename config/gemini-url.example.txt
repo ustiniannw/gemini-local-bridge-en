@@ -1,0 +1,4 @@
+REPLACE_WITH_THE_COMPLETE_HTTPS_GEMINI_URL_COPIED_FROM_YOUR_OWN_BRIDGE
+
+Save your actual value as config/gemini-url.txt, on one line.
+The /gemini-mcp/ path contains an access credential. Never publish it.

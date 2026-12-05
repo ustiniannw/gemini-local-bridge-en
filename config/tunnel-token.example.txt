@@ -1,0 +1,4 @@
+REPLACE_WITH_YOUR_OWN_CLOUDFLARE_NAMED_TUNNEL_CONNECTOR_TOKEN
+
+Save only the actual token as config/tunnel-token.txt, on one line.
+Do not paste the full installation command. Never publish this value.

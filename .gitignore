@@ -1,0 +1,33 @@
+# Local credentials and machine-specific settings
+/config/local.json
+/config/tunnel-token.txt
+/config/gemini-url.txt
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Downloaded executables, complete applications and dependency installations
+/src/vendor/
+/src/cloudflared/
+/software/
+*.zip
+*.7z
+*.exe
+*.msi
+*.dll
+
+# Runtime output and user data
+/logs/
+*.log
+*.sqlite
+*.sqlite-*
+*.db
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+Thumbs.db
+Desktop.ini
+.DS_Store
