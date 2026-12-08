@@ -1,8 +1,11 @@
 # Software installation and placement
 
+In external tunnel mode, skip cloudflared installation/placement entirely. With cloudflare mode, an existing client can be reused through cloudflared_exe or PATH. An already-running Bridge does not need to be copied into this package.
+
+
 ## Python and urllib3
 
-Install [Python 3.10+ for Windows](https://www.python.org/downloads/windows/). Run prepare.cmd. The launcher tries python.exe on PATH or py.exe; alternatively set python_exe in config/local.json before running it.
+Install [Python 3.10+ for Windows](https://www.python.org/downloads/windows/). Run scripts/prepare.cmd. The launcher tries python.exe on PATH or py.exe; alternatively set python_exe in config/local.json before running it.
 
 The source edition installs the pinned dependency into the project directory:
 
@@ -27,3 +30,7 @@ Configure the account, DNS, named tunnel, public route, and connector token sepa
 ## Source publication boundary
 
 Commit code, documentation, examples, requirements, and licenses only. Keep real configuration, credentials, dependencies, executables, logs, and project data local. .gitignore prevents accidental new additions but cannot remove a secret from Git history.
+
+## Verify a clean installation
+
+Menu **8** imports the package-local urllib3 with system/user site packages disabled. The runtime ZIP needs no pip download if its private dependency is intact. Source installation requires pip and a package index or a wheel; restricted-network users can install the exact wheel into src/vendor with the documented pip command and `--no-index --find-links <wheel-directory>`. Never copy a global Python environment into the project.

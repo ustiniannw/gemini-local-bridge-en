@@ -17,7 +17,7 @@ Confirm that your account exposes custom MCP apps before installing local compon
 
 Choose a complete Windows x64 distribution and retain its resources, DLLs, licenses, and notices. Check the selected release's requirements. Obtain the application directly from upstream; it is not included here.
 
-## Cloudflare
+## Cloudflare (only for the integrated Cloudflare route)
 
 - [Dashboard](https://dash.cloudflare.com/)
 - [Sign up](https://dash.cloudflare.com/sign-up)
@@ -38,6 +38,6 @@ Buy the domain from any registrar. Follow Cloudflare's supported DNS setup for t
 - [urllib3 documentation](https://urllib3.readthedocs.io/)
 - [MCP HTTP transport specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
 
-Install Python 3.10+ separately. prepare.cmd installs/checks the project-local urllib3 version. The runtime ZIP includes urllib3 and cloudflared; the source ZIP does not.
+Install Python 3.10+ separately. scripts/prepare.cmd installs/checks the project-local urllib3 version. The runtime ZIP includes urllib3 and cloudflared; the source ZIP does not.
 
-These public links may require suitable network access. Browser and Python/pip/connector proxy settings can differ. Direct file operations require neither an ngrok account nor an OpenAI API key. [ngrok](https://ngrok.com/) is an alternative ingress provider; adapting the launcher and validating that route is a separate deployment choice.
+These public links may require suitable network access. Browser and Python/pip/connector proxy settings can differ. Direct file operations require no OpenAI API key. An ngrok account is needed only if you choose that provider. For [ngrok](https://ngrok.com/) or another independent ingress, use external mode and validate its actual HTTPS/SSE behavior. A provider-supplied stable hostname can avoid a separate domain purchase.

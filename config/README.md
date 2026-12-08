@@ -1,22 +1,18 @@
-# Local configuration: three files
+# Configuration: fill only what your route needs
 
-## local.json
+Run `scripts/prepare.cmd` to create `local.json` from `local.example.json`. Existing configurations remain compatible: omitted tunnel_mode defaults to cloudflare. Keep JSON keys in English and use forward slashes in paths.
 
-`prepare.cmd` copies `local.example.json` to `local.json` if needed. You can also copy it manually before running the launcher. Keep the English JSON keys unchanged.
+| Key | Meaning |
+| --- | --- |
+| bridge_port | Actual local Bridge MCP port; integer 1–65535 |
+| proxy_port | Unused local proxy port; must differ from bridge_port and match the tunnel destination |
+| bridge_exe | Complete Bridge EXE path, absolute or relative to this package; used only if Bridge is not already listening |
+| python_exe | Full Python 3.10+ executable path; blank uses PATH, then the Windows py launcher |
+| tunnel_mode | cloudflare (default) or external (reuse an independently managed HTTPS endpoint) |
+| cloudflared_exe | Optional absolute/package-relative executable path. Blank tries src/cloudflared/cloudflared.exe, then PATH. Ignored in external mode. |
 
-- `bridge_exe`: complete Bridge executable path, or a path relative to the package root. Default: `software/bridge/codex-bridge-windows-app.exe`.
-- `python_exe`: full Python 3.10+ executable path. An empty value tries PATH's python.exe, then the py.exe launcher.
-- `bridge_port`: actual Bridge MCP port; tested default 50977.
-- `proxy_port`: compatibility proxy port; default 50978. Match the Cloudflare service URL.
+`gemini-url.txt` is required in both modes. Paste only the complete HTTPS Gemini-specific URL copied from Bridge, one line. It is both the checker destination and the relay's exact allowed path. URLs with query/fragment, embedded user/password or encoded/multiple path segments are not supported. Never type a guessed secret or expose the URL in public.
 
-Use forward slashes in JSON paths, for example `C:/Tools/Python/python.exe`, or double each backslash. Real local.json is Git-ignored; local.example.json is public.
+`tunnel-token.txt` is required only in cloudflare mode. Paste only the dedicated connector token, not a complete command. External mode needs neither this file nor cloudflared: start your chosen tunnel separately and target the configured proxy port.
 
-## tunnel-token.txt
-
-Copy `tunnel-token.example.txt` to `tunnel-token.txt`, then replace its entire contents with the connector token for this computer's dedicated Cloudflare named tunnel. Save only the token, on one line, not the whole command.
-
-## gemini-url.txt
-
-Copy `gemini-url.example.txt` to `gemini-url.txt`, then replace its entire contents with the complete HTTPS Gemini-specific URL copied from this computer's Bridge. This is not just the website root URL. The verifier reads this file.
-
-Examples are not active configuration. Both text files are credentials: never publish them, paste them into issues, or add their contents to Markdown documentation.
+Credentials remain plaintext local files; use a private Windows folder. Git ignore rules protect neither copied folders nor Git history. Never distribute a configured installation. After changing the URL path, stop/restart the relay and update Gemini; changing only the HTTPS hostname also changes the accepted public Origin.

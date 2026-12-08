@@ -1,9 +1,9 @@
-# Domain and public ingress requirements
+# Public HTTPS requirements
 
-The domain registrar and suffix are unrestricted. You do not need to buy a domain from Cloudflare. You need authority to manage the relevant DNS records and a stable public HTTPS MCP endpoint with a trusted certificate that Google's servers can reach.
+Choose Cloudflare mode for the integrated named-tunnel launcher, or external mode to reuse another tunnel/reverse proxy. A domain can be registered with any merchant. Buying one is necessary only if the chosen route requires your own domain; some providers supply a usable stable hostname. DNS control and Cloudflare-supported setup are necessary for the documented Cloudflare route.
 
-The provided launcher integrates a Cloudflare named tunnel. Follow Cloudflare's supported DNS setup when using it. Another stable tunnel, public server, or reverse proxy may work, but requires startup/configuration adaptation and new acceptance testing; these are not validated implementations in this project.
+The public endpoint must be reachable by Google's servers with a trusted HTTPS certificate. Preserve the full credential path, POST/GET/DELETE/OPTIONS, session headers and SSE streaming. Do not cache MCP responses or buffer events. Browser warnings, advertisements, CAPTCHA and interactive sign-in pages are not MCP responses. Configure stream/idle timeouts appropriate to your service.
 
-Public ingress must forward the full MCP path and session headers, support POST/GET/DELETE and SSE, and preserve streaming behavior. It must not insert advertisements, interactive login, CAPTCHA, or browser confirmation pages; cache tool responses; or buffer long event streams. Configure appropriate idle/stream timeouts and supported authentication controls. Avoid frequently changing URLs.
+The local relay accepts the exact saved path only, with no query, fragment or alternate subpath. Keep that URL secret. If an Origin header is supplied, the relay accepts the configured public origin or https://gemini.google.com; Bridge may apply further checks. Do not disable organizational authentication controls; choose a client-supported route instead.
 
-A system proxy connects the browser to Gemini; a public tunnel connects Google's servers back to this computer. Diagnose them separately. Use independent hostnames and explicit backend routes for computers with different local data so stateful sessions are not distributed to the wrong machine.
+A system proxy connects the browser to Gemini; a tunnel connects Google's servers to the local project. They are different network paths and may need different settings. Registrar pricing, renewal, identity verification, provider limits and service terms remain your responsibility. This integration is not a promise of free service or account safety.

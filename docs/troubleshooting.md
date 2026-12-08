@@ -1,29 +1,41 @@
-# Connection behavior and troubleshooting
+# Diagnose one layer at a time
 
-## Compatibility proxy
+1. Confirm Bridge's actual MCP port and project registration.
+2. Run scripts/check-local.cmd. Fix local service/configuration first.
+3. Run scripts/check-public.cmd. Check your chosen ingress, TLS, network and intermediary pages.
+4. Call bridge_status/list_projects in Gemini. Then verify create/read/edit on a disposable file.
 
-The proxy reuses upstream HTTP connections, returns equivalent JSON for initialize/tools/list SSE responses, and streams other SSE responses while filtering optional retry fields and empty data messages. JSON-RPC IDs, tool data, event IDs, and session headers remain part of the exchange. Bridge enforces authentication and project approvals. The proxy does not fabricate successful tool results or automatically retry writes.
-
-## Diagnose by layer
-
-| Symptom | What to check |
+| Symptom | Action |
 | --- | --- |
-| Invalid URL / not a valid MCP server | Paste the complete Gemini URL copied from Bridge. Check the custom-app entry, initialization response, and route to the compatibility proxy. |
-| Trouble connecting / Session unavailable | Check Bridge/proxy ports, local processes, session forwarding, and duplicate connectors. |
-| Invalid SSE response / retry: 1000 | Ensure traffic passes through the compatibility proxy and public ingress points to proxy_port. |
-| Cloudflare 502 / 1033 | Check local target availability, route configuration, connector connectivity, and logs. |
-| Port occupied | Identify the process owner before stopping it or coordinating port changes. |
-| Read succeeds, write denied | Check project write permissions, Bridge approval, and Gemini authorization separately. |
-| Project missing | Register the actual project folder and obtain its current ID using list_projects. |
-| Command or network denied | Review command rules, execution capabilities, child-process network policy, and Windows permissions. |
-| Browser works, Python check fails | Check Python/system proxy handling separately from browser settings. |
+| 404 from relay | Copy the complete Gemini-specific URL into config/gemini-url.txt; restart the relay after changing the path. Root/admin/alternate paths are intentionally not forwarded. |
+| 403 from relay | Check the request Origin. The configured public origin and Gemini origin are accepted; do not bypass Bridge approvals. |
+| 400 / 411 / 413 / 501 | Use a valid single JSON-RPC request, unambiguous Content-Length, at most 16 MiB. Chunked request uploads and JSON-RPC batches are not supported. Streaming responses are supported. |
+| 502 / connection refused | Check Bridge port/service, proxy stderr and upstream idle-read timeout. |
+| retry: 1000 error | Route public HTTPS to the compatibility proxy, not directly to Bridge. |
+| No reply until timeout | Confirm SSE buffering is disabled in the external ingress. The relay forwards complete events incrementally; upstream inactivity beyond 330 seconds closes that request. |
+| GET returns 405 | Valid for Streamable HTTP servers without an independent event stream; the checker continues to real tool calls. |
+| Local PASS / public failure | Check tunnel route, hostname, connector state and Python HTTP proxy settings. Use the Direct diagnostic option to compare without changing system proxy settings. |
+| Public PASS / Gemini failure | Check custom-app eligibility, saved URL, authorization and Google's network path. |
+| Read works / writes denied | Review the selected project's write capabilities and both Bridge/Gemini permissions. |
+| Port conflict | Identify its owner; do not blindly stop unrelated processes. Change Bridge/proxy/tunnel ports together where required. |
 
-Use check-local.cmd before check-public.cmd, then actually invoke tools in Gemini. A running process or a successful handshake alone is insufficient. Inspect logs/proxy.log, proxy.stderr.log, tunnel.log, and tunnel.stderr.log locally; redact credentials and private file contents before sharing an error.
+Logs omit request URLs, payloads, client-supplied method names and file contents. Do not publish configuration, tunnel logs, session headers, private hosts or full exception screenshots. Errors deliberately omit potentially sensitive details. Check configuration locally rather than pasting credentials into a chat.
 
-Do not treat HEAD or OAuth metadata status codes in isolation as proof of failure. Do not create fake OAuth responses or change authorization controls to hide an error.
+If local.json is broken, open manage.cmd or scripts/stop.cmd first; fix JSON privately. Status distinguishes missing/empty/invalid files. A valid URL format does not prove endpoint authentication or connectivity.
 
-## Permissions and models
+## Staged connection diagnostics
 
-Direct Workspace uses the current Gemini model to operate local tools. Delegation uses another agent's configured model/account. Bridge's automatic approval and Gemini's operation preferences are independent. Full mode does not guarantee unrestricted machine access, arbitrary commands, or child-process networking. Keep authentication and accurate tool descriptions intact.
+Local/public checks now show each stage and elapsed time: private configuration format, Bridge listener, relay listener, initialization, notification, optional event stream, tool discovery and two read-only calls. Failed checks identify the last stage and provide one corresponding next action; raw URLs, hostnames, session values and response bodies are omitted.
 
-Follow the [deployment checklist](../verification/deployment-checklist.md) for read/write and restart acceptance. Test important operations in disposable files and verify the actual result on disk.
+Public checking is performed from the same computer: local prerequisites are checked first. A public HTTP 403 or gateway response does not prove whether Bridge, the tunnel, provider rules or an HTTP proxy rejected it; follow the evidence-based hint and compare a local check. A listening port alone is not service authentication.
+
+For a bounded diagnostic or machine-readable local result:
+
+```text
+py -3 -B src/verify_connection.py --public --timeout 15
+py -3 -B src/verify_connection.py --json
+```
+
+The timeout applies per network operation, not as a total run deadline; cleanup is bounded separately. Checks do not retry file writes or grant permissions. `--direct` compares a public route without changing system HTTP proxy settings.
+
+The upstream idle-read timeout remains 330 seconds. An idle GET event stream may close while the MCP session remains usable; a client may need to reopen its stream or reconnect after network loss. Logs separate client disconnects, GET idle-stream closure and failed RPC relay requests. No automatic Windows startup or crash-recovery service is installed.
